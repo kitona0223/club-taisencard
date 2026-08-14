@@ -417,10 +417,10 @@
     </div>
 
     <script>
-        // 🔗 Supabase 本番用接続設定
+        // 🔗 Supabase 本番用接続設定（競合しないように変数名を supabaseClient に修正）
         const SUPABASE_URL = 'https://zeppnyfcmqqwwgbeothx.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplcHBueWZjbXFxd3dnYmVvdGh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1MzY5NjMsImV4cCI6MjEwMjExMjk2M30.wWodlGbicpwChSmas3YGE996HEs_0NBSqfHCZPTgv78';
-        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let wakeLock = null;
 
@@ -456,7 +456,8 @@
 
         // 🔐 認証＆ライセンス状態の統合チェック（対戦カード専用版）
         async function checkAccess() {
-            const { data: { user }, error: userError } = await supabase.auth.getUser();
+            if (!supabaseClient) return;
+            const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
 
             if (userError || !user) {
                 showContainer('authContainer');
@@ -465,9 +466,9 @@
             }
 
             // profiles テーブルから【対戦カード専用】の購入フラグを取得
-            const { data: profile, error: profileError } = await supabase
+            const { data: profile, error: profileError } = await supabaseClient
                 .from('profiles')
-                .select('is_paid_taisencard') // ← 専用フラグに変更
+                .select('is_paid_taisencard') // ← 専用フラグ
                 .eq('id', user.id)
                 .single();
 
@@ -480,6 +481,7 @@
             if (profile.is_paid_taisencard) { // ← 専用フラグで判定
                 showContainer('appContainer');
                 await requestWakeLock();
+                // 画面表示切替時の描画ズレを防ぐため、少し遅らせてサイズ調整
                 setTimeout(fitTeamNames, 50);
             } else {
                 showContainer('licenseContainer');
@@ -487,8 +489,71 @@
             }
         }
 
+        function showContainer(containerId) {
+            document.getElementById('authContainer').style.display = containerId === 'authContainer' ? 'flex' : 'none';
+            document.getElementById('licenseContainer').style.display = containerId === 'licenseContainer' ? 'flex' : 'none';
+            document.getElementById('appContainer').style.display = containerId === 'appContainer' ? 'block' : 'none';
+        }
+
+        // 🔑 ログイン処理
+        async function handleLogin() {
+            if (!supabaseClient) return;
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+
+            if (!email || !password) {
+                alert('メールアドレスとパスワードを入力してください。');
+                return;
+            }
+
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                alert('ログインに失敗しました: ' + translateAuthError(error.message));
+            } else {
+                checkAccess();
+            }
+        }
+
+        // 📝 新規会員登録（メール不要ログイン対応）
+        async function handleSignUp() {
+            if (!supabaseClient) return;
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+
+            if (!email || !password) {
+                alert('メールアドレスとパスワードを入力してください。');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('パスワードは6文字以上で設定してください。');
+                return;
+            }
+
+            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+
+            if (error) {
+                alert('新規登録に失敗しました: ' + translateAuthError(error.message));
+            } else {
+                alert('アカウント登録が完了しました！このまま自動ログインします。');
+                checkAccess();
+            }
+        }
+
+        // 🚪 ログアウト
+        async function handleLogout() {
+            if (!supabaseClient) return;
+            await supabaseClient.auth.signOut();
+            document.getElementById('authEmail').value = '';
+            document.getElementById('authPassword').value = '';
+            document.getElementById('licenseKey').value = '';
+            checkAccess();
+        }
+
         // 🔑 ライセンスキーの有効化処理（対戦カード専用版）
         async function handleActivateLicense() {
+            if (!supabaseClient) return;
             const enteredKey = document.getElementById('licenseKey').value.trim();
 
             if (!enteredKey) {
@@ -496,7 +561,7 @@
                 return;
             }
 
-            const { data: { user } } = await supabase.auth.getUser();
+            const { data: { user } } = await supabaseClient.auth.getUser();
             if (!user) {
                 alert('ログイン中のユーザーが見つかりません。再ログインしてください。');
                 checkAccess();
@@ -504,8 +569,8 @@
             }
 
             // 1. 【対戦カード専用】のキーテーブルから、有効（未使用）であるかチェック
-            const { data: keyData, error: keyError } = await supabase
-                .from('taisencard_keys') // ← 専用テーブルに変更
+            const { data: keyData, error: keyError } = await supabaseClient
+                .from('taisencard_keys') // ← 専用テーブル
                 .select('*')
                 .eq('key_string', enteredKey)
                 .eq('used', false)
@@ -517,9 +582,9 @@
             }
 
             // 2. profilesの「is_paid_taisencard（購入済み）」フラグをtrueに更新
-            const { error: profileError } = await supabase
+            const { error: profileError } = await supabaseClient
                 .from('profiles')
-                .update({ is_paid_taisencard: true }) // ← 専用フラグを更新
+                .update({ is_paid_taisencard: true }) // ← 専用フラグ
                 .eq('id', user.id);
 
             if (profileError) {
@@ -528,8 +593,8 @@
             }
 
             // 3. 専用のライセンスキーテーブルを「使用済み」に更新
-            await supabase
-                .from('taisencard_keys') // ← 専用テーブルを更新
+            await supabaseClient
+                .from('taisencard_keys') // ← 専用テーブル
                 .update({
                     used: true,
                     used_by: user.id,
@@ -540,6 +605,7 @@
             alert('ライセンスキーの認証に成功しました！対戦カードをアンロックします。');
             checkAccess();
         }
+
         // エラーメッセージ翻訳
         function translateAuthError(msg) {
             if (msg.includes('Invalid login credentials')) return 'メールアドレスまたはパスワードが間違っています。';

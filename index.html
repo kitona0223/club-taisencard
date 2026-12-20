@@ -3,11 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CLUB TAISENCARD</title>
+    <title>CLUB TAISENCARD - 無料版</title>
     <link rel="apple-touch-icon" href="icon.png">
-    
-    <!-- 🛡️ Supabase JavaScript SDK の読み込み -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="icon" type="image/png" href="icon.png">
 
     <style>
         * {
@@ -22,71 +20,6 @@
             color: #ffffff;
             text-align: center;
             user-select: none; /* 誤作動防止：長押し選択を禁止 */
-        }
-
-        /* 🔐 認証（ログイン・ライセンス）画面のスタイル */
-        .auth-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            background-color: #0f172a;
-            padding: 12px;
-        }
-
-        .auth-card {
-            background-color: #1e293b;
-            border: 2px solid #334155;
-            border-radius: 20px;
-            padding: 30px 20px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-            text-align: center;
-        }
-
-        .auth-header h2 {
-            font-size: 22px;
-            color: #ffffff;
-            margin: 0 0 10px 0;
-            letter-spacing: 1px;
-        }
-
-        .auth-header p {
-            font-size: 13px;
-            color: #94a3b8;
-            margin: 0 0 24px 0;
-            line-height: 1.4;
-        }
-
-        .auth-form .input-group {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            margin-bottom: 18px;
-        }
-
-        .auth-form label {
-            margin-bottom: 8px;
-            font-size: 13px;
-            font-weight: bold;
-            color: #cbd5e1;
-        }
-
-        .auth-form input {
-            width: 100%;
-            padding: 12px;
-            font-size: 16px;
-            border: 1px solid #475569;
-            border-radius: 8px;
-            background-color: #0f172a;
-            color: #ffffff;
-            outline: none;
-        }
-
-        .auth-form input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
         }
 
         /* 💡 常時点灯中バッジとステータスバー */
@@ -110,22 +43,6 @@
             border-radius: 12px;
             border: 1px solid rgba(34, 197, 94, 0.4);
             display: none;
-        }
-
-        .btn-logout-small {
-            background: none;
-            border: 1px solid #475569;
-            color: #cbd5e1;
-            padding: 4px 10px;
-            font-size: 11px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.1s ease;
-        }
-
-        .btn-logout-small:active {
-            background-color: #334155;
-            transform: scale(0.95);
         }
 
         h1 {
@@ -301,7 +218,7 @@
                 flex-direction: column;
                 justify-content: flex-start;
                 align-items: center;
-                margin-top: 15vh; /* 上から15空ける調整を維持 */
+                margin-top: 15vh; /* 上から15vh空ける調整を維持 */
                 padding: 0;
             }
 
@@ -332,56 +249,11 @@
 </head>
 <body>
 
-    <!-- 🔐 ① ログイン / 新規登録画面 -->
-    <div id="authContainer" class="auth-container">
-        <div class="auth-card">
-            <div class="auth-header">
-                <h2>🤾‍♂️ CLUB TAISENCARD</h2>
-                <p>アカウントにログインするか、新規登録を行ってください。</p>
-            </div>
-            <div class="auth-form">
-                <div class="input-group" style="display: flex; flex-direction: column;">
-                    <label for="authEmail">メールアドレス:</label>
-                    <input type="email" id="authEmail" placeholder="example@gmail.com" style="width: 100%;">
-                </div>
-                <div class="input-group" style="display: flex; flex-direction: column;">
-                    <label for="authPassword">パスワード:</label>
-                    <input type="password" id="authPassword" placeholder="6文字以上のパスワード" style="width: 100%;">
-                </div>
-                <div class="auth-buttons" style="margin-top: 24px;">
-                    <button type="button" class="btn-main" onclick="handleLogin()">ログインする</button>
-                    <button type="button" class="btn-sub" onclick="handleSignUp()" style="margin-top: 12px; width: 100%;">新規登録する</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 🔑 ② ライセンスキー入力画面 -->
-    <div id="licenseContainer" class="auth-container" style="display: none;">
-        <div class="auth-card">
-            <div class="auth-header">
-                <h2>🔑 ライセンスキーの有効化</h2>
-                <p>ご購入いただいた専用のライセンスキーを入力して、制限を解除してください。</p>
-            </div>
-            <div class="auth-form">
-                <div class="input-group" style="display: flex; flex-direction: column;">
-                    <label for="licenseKey">ライセンスキー:</label>
-                    <input type="text" id="licenseKey" placeholder="CARD-XXXX-XXXX" style="width: 100%;">
-                </div>
-                <div class="auth-buttons" style="margin-top: 24px;">
-                    <button type="button" class="btn-main" onclick="handleActivateLicense()">有効化する</button>
-                    <button type="button" class="btn-sub" onclick="handleLogout()" style="margin-top: 15px; width: 100%;">別のアカウントでログイン</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 🤾‍♂️ ③ アプリ本体画面 -->
-    <div id="appContainer" style="display: none;">
+    <!-- 🤾‍♂️ アプリ本体画面（無料版のため最初から直接表示） -->
+    <div id="appContainer">
         <div class="header-status-bar">
-            <span>🤾‍♂️ CLUB TAISENCARD</span>
+            <span>🤾‍♂️ CLUB TAISENCARD (Free)</span>
             <span id="wakeLockBadge" class="wake-lock-status">💡 常時点灯中</span>
-            <button class="btn-logout-small" onclick="handleLogout()">ログアウト</button>
         </div>
 
         <h1>🤾‍♂️ クラブ対戦カード 🤾‍♀️</h1>
@@ -417,11 +289,6 @@
     </div>
 
     <script>
-        // 🔗 Supabase 本番用接続設定（競合しないように変数名を supabaseClient に修正）
-        const SUPABASE_URL = 'https://zeppnyfcmqqwwgbeothx.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplcHBueWZjbXFxd3dnYmVvdGh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1MzY5NjMsImV4cCI6MjEwMjExMjk2M30.wWodlGbicpwChSmas3YGE996HEs_0NBSqfHCZPTgv78';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
         let wakeLock = null;
 
         // 💡 画面スリープ防止機能 (Wake Lock API)
@@ -430,294 +297,4 @@
                 if ('wakeLock' in navigator) {
                     wakeLock = await navigator.wakeLock.request('screen');
                     const badge = document.getElementById('wakeLockBadge');
-                    if (badge) badge.style.display = 'inline-block';
-                }
-            } catch (err) {
-                console.log('Wake Lock Error:', err);
-            }
-        }
-
-        function releaseWakeLock() {
-            if (wakeLock !== null) {
-                wakeLock.release().then(() => {
-                    wakeLock = null;
-                    const badge = document.getElementById('wakeLockBadge');
-                    if (badge) badge.style.display = 'none';
-                });
-            }
-        }
-
-        document.addEventListener('visibilitychange', async () => {
-            const appVisible = document.getElementById('appContainer').style.display === 'block';
-            if (wakeLock !== null && document.visibilityState === 'visible' && appVisible) {
-                await requestWakeLock();
-            }
-        });
-
-        // 🔐 認証＆ライセンス状態の統合チェック（対戦カード専用版）
-        async function checkAccess() {
-            if (!supabaseClient) return;
-            const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-
-            if (userError || !user) {
-                showContainer('authContainer');
-                releaseWakeLock();
-                return;
-            }
-
-            // profiles テーブルから【対戦カード専用】の購入フラグを取得
-            const { data: profile, error: profileError } = await supabaseClient
-                .from('profiles')
-                .select('is_paid_taisencard') // ← 専用フラグ
-                .eq('id', user.id)
-                .single();
-
-            if (profileError || !profile) {
-                showContainer('licenseContainer');
-                releaseWakeLock();
-                return;
-            }
-
-            if (profile.is_paid_taisencard) { // ← 専用フラグで判定
-                showContainer('appContainer');
-                await requestWakeLock();
-                // 画面表示切替時の描画ズレを防ぐため、少し遅らせてサイズ調整
-                setTimeout(fitTeamNames, 50);
-            } else {
-                showContainer('licenseContainer');
-                releaseWakeLock();
-            }
-        }
-
-        function showContainer(containerId) {
-            document.getElementById('authContainer').style.display = containerId === 'authContainer' ? 'flex' : 'none';
-            document.getElementById('licenseContainer').style.display = containerId === 'licenseContainer' ? 'flex' : 'none';
-            document.getElementById('appContainer').style.display = containerId === 'appContainer' ? 'block' : 'none';
-        }
-
-        // 🔑 ログイン処理
-        async function handleLogin() {
-            if (!supabaseClient) return;
-            const email = document.getElementById('authEmail').value.trim();
-            const password = document.getElementById('authPassword').value;
-
-            if (!email || !password) {
-                alert('メールアドレスとパスワードを入力してください。');
-                return;
-            }
-
-            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-
-            if (error) {
-                alert('ログインに失敗しました: ' + translateAuthError(error.message));
-            } else {
-                checkAccess();
-            }
-        }
-
-        // 📝 新規会員登録（メール不要ログイン対応）
-        async function handleSignUp() {
-            if (!supabaseClient) return;
-            const email = document.getElementById('authEmail').value.trim();
-            const password = document.getElementById('authPassword').value;
-
-            if (!email || !password) {
-                alert('メールアドレスとパスワードを入力してください。');
-                return;
-            }
-
-            if (password.length < 6) {
-                alert('パスワードは6文字以上で設定してください。');
-                return;
-            }
-
-            const { data, error } = await supabaseClient.auth.signUp({ email, password });
-
-            if (error) {
-                alert('新規登録に失敗しました: ' + translateAuthError(error.message));
-            } else {
-                alert('アカウント登録が完了しました！このまま自動ログインします。');
-                checkAccess();
-            }
-        }
-
-        // 🚪 ログアウト
-        async function handleLogout() {
-            if (!supabaseClient) return;
-            await supabaseClient.auth.signOut();
-            document.getElementById('authEmail').value = '';
-            document.getElementById('authPassword').value = '';
-            document.getElementById('licenseKey').value = '';
-            checkAccess();
-        }
-
-        // 🔑 ライセンスキーの有効化処理（対戦カード専用版）
-        async function handleActivateLicense() {
-            if (!supabaseClient) return;
-            const enteredKey = document.getElementById('licenseKey').value.trim();
-
-            if (!enteredKey) {
-                alert('ライセンスキーを入力してください。');
-                return;
-            }
-
-            const { data: { user } } = await supabaseClient.auth.getUser();
-            if (!user) {
-                alert('ログイン中のユーザーが見つかりません。再ログインしてください。');
-                checkAccess();
-                return;
-            }
-
-            // 1. 【対戦カード専用】のキーテーブルから、有効（未使用）であるかチェック
-            const { data: keyData, error: keyError } = await supabaseClient
-                .from('taisencard_keys') // ← 専用テーブル
-                .select('*')
-                .eq('key_string', enteredKey)
-                .eq('used', false)
-                .single();
-
-            if (keyError || !keyData) {
-                alert('無効なキーか、すでに使用されています。正しいキーを入力し直してください。');
-                return;
-            }
-
-            // 2. profilesの「is_paid_taisencard（購入済み）」フラグをtrueに更新
-            const { error: profileError } = await supabaseClient
-                .from('profiles')
-                .update({ is_paid_taisencard: true }) // ← 専用フラグ
-                .eq('id', user.id);
-
-            if (profileError) {
-                alert('プロフィールの更新に失敗しました。');
-                return;
-            }
-
-            // 3. 専用のライセンスキーテーブルを「使用済み」に更新
-            await supabaseClient
-                .from('taisencard_keys') // ← 専用テーブル
-                .update({
-                    used: true,
-                    used_by: user.id,
-                    used_at: new Date().toISOString()
-                })
-                .eq('key_string', enteredKey);
-
-            alert('ライセンスキーの認証に成功しました！対戦カードをアンロックします。');
-            checkAccess();
-        }
-
-        // エラーメッセージ翻訳
-        function translateAuthError(msg) {
-            if (msg.includes('Invalid login credentials')) return 'メールアドレスまたはパスワードが間違っています。';
-            if (msg.includes('User already registered')) return 'このメールアドレスはすでに登録されています。';
-            if (msg.includes('Password should be')) return 'パスワードが短すぎます。';
-            return msg;
-        }
-
-        // 🔄 アプリ本来の画面更新処理
-        function updateCard() {
-            const matchTxt = document.getElementById('matchInput').value;
-            const inputA = document.getElementById('teamAInput').value;
-            const inputB = document.getElementById('teamBInput').value;
-            
-            const elMatch = document.getElementById('matchDisplay');
-            const elA = document.getElementById('teamADisplay');
-            const elB = document.getElementById('teamBDisplay');
-
-            if (matchTxt.trim() !== '') {
-                elMatch.innerText = matchTxt;
-            }
-            if (inputA.trim() !== '') {
-                elA.innerText = inputA;
-            }
-            if (inputB.trim() !== '') {
-                elB.innerText = inputB;
-            }
-            fitTeamNames();
-        }
-
-        // ➕1 試合カウントアップ機能
-        function incrementMatch() {
-            const input = document.getElementById('matchInput');
-            let val = input.value;
-            const match = val.match(/\d+/);
-            if (match) {
-                const num = parseInt(match, 10) + 1;
-                input.value = val.replace(/\d+/, num);
-            } else {
-                input.value = "第2試合";
-            }
-            updateCard();
-        }
-
-        // ⇄ チーム入れ替え機能
-        function swapTeams() {
-            const elA = document.getElementById('teamADisplay');
-            const elB = document.getElementById('teamBDisplay');
-            const tempDisplay = elA.innerText;
-            elA.innerText = elB.innerText;
-            elB.innerText = tempDisplay;
-
-            const inputA = document.getElementById('teamAInput');
-            const inputB = document.getElementById('teamBInput');
-            const tempInput = inputA.value;
-            inputA.value = inputB.value;
-            inputB.value = tempInput;
-
-            fitTeamNames();
-        }
-
-        // 🛡️ 文字サイズ調整処理（フリーズ防止設計）
-        function fitTeamNames() {
-            const isLandscape = window.matchMedia("(orientation: landscape)").matches;
-            const elA = document.getElementById('teamADisplay');
-            const elB = document.getElementById('teamBDisplay');
-            
-            if (!elA || !elB) return;
-
-            if (isLandscape) {
-                // 初期サイズ設定 (12vh)
-                const initialSize = Math.max(12, window.innerHeight * 0.12);
-                elA.style.fontSize = initialSize + 'px';
-                elB.style.fontSize = initialSize + 'px';
-
-                // それぞれ個別に枠に収まるサイズを計算して適用
-                const sizeA = calculateFitSize(elA);
-                const sizeB = calculateFitSize(elB);
-
-                // 文字高さを揃えるため、小さい方のフォントサイズを両方に採用（違和感の解消）
-                const finalSize = Math.min(sizeA, sizeB);
-                elA.style.fontSize = Math.max(12, finalSize) + 'px';
-                elB.style.fontSize = Math.max(12, finalSize) + 'px';
-            } else {
-                elA.style.fontSize = '';
-                elB.style.fontSize = '';
-            }
-        }
-
-        // 枠内に収めるためのサイズ計算（安全装置付き）
-        function calculateFitSize(el) {
-            const container = el.parentElement;
-            if (!container || container.clientWidth === 0) return 30;
-            
-            let currentSize = parseFloat(window.getComputedStyle(el).fontSize) || 30;
-            let safetyCount = 0;
-
-            // 無限ループを防ぐ安全装置
-            while (el.scrollWidth > container.clientWidth && currentSize > 10 && safetyCount < 100) {
-                currentSize -= 1;
-                el.style.fontSize = currentSize + 'px';
-                safetyCount++;
-            }
-            return currentSize;
-        }
-
-        // イベント登録
-        window.addEventListener('resize', fitTeamNames);
-        window.addEventListener('orientationchange', fitTeamNames);
-        
-        // ページ読み込み時にアクセス権チェックを実行
-        document.addEventListener('DOMContentLoaded', checkAccess);
-    </script>
-</body>
-</html>
+                    if (badge) badge.style.display = 'inline-block
